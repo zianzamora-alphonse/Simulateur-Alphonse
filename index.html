@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma méthode d'investissement personnalisée</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f7f6f3;
+      --bg3: #f0ede8;
+      --text: #1a1a18;
+      --text2: #5a5a56;
+      --text3: #909088;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --purple: #534AB7;
+      --purple-light: #EEEDFE;
+      --purple-dark: #3C3489;
+      --purple-text: #3C3489;
+      --teal: #1D9E75;
+      --teal-light: #E1F5EE;
+      --teal-dark: #085041;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --amber-dark: #633806;
+      --red: #E24B4A;
+      --red-light: #FCEBEB;
+      --red-dark: #791F1F;
+      --gray: #888780;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg2: #272725;
+        --bg3: #2e2e2b;
+        --text: #f0ede8;
+        --text2: #b0afa8;
+        --text3: #707068;
+        --border: rgba(255,255,255,0.12);
+        --border2: rgba(255,255,255,0.22);
+        --purple-light: #26215C;
+        --purple-text: #AFA9EC;
+        --teal-light: #04342C;
+        --amber-light: #412402;
+        --red-light: #501313;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .outer {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 14px;
+      color: var(--text2);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+    }
+    .sdot {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .sdot-c {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text2);
+      transition: all 0.2s;
+    }
+    .sdot.active .sdot-c { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .sdot.done .sdot-c { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .sdot-lbl {
+      font-size: 10px;
+      color: var(--text3);
+      text-align: center;
+      max-width: 64px;
+      line-height: 1.3;
+    }
+    .sdot.active .sdot-lbl { color: var(--purple); font-weight: 500; }
+    .sdot.done .sdot-lbl { color: var(--teal); }
+    .sline {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-top: 14px;
+    }
+    .sline.done { background: var(--teal); }
+
+    /* Card */
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    /* Screen */
+    .screen { }
+    .stitle {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .ssub {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    /* Form elements */
+    .flbl {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 5px;
+      font-weight: 500;
+      display: block;
+    }
+    .fsub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 7px;
+    }
+
+    input[type=text], input[type=number], select, textarea {
+      width: 100%;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(83,74,183,0.12);
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+    textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border2);
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+      border: none;
+      padding: 0;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--purple);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--purple);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--purple);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .row2 { grid-template-columns: 1fr; }
+      .metrics, .scenarios { grid-template-columns: 1fr; }
+    }
+
+    /* Chips */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+    .chip {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border2);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text2);
+      background: var(--bg);
+      transition: all 0.15s;
+      user-select: none;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--purple); }
+    .chip.on { background: var(--purple-light); border-color: var(--purple); color: var(--purple-text); font-weight: 500; }
+
+    /* Allocation */
+    .arow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .aname { font-size: 13px; color: var(--text); min-width: 160px; }
+    .aslider { flex: 1; }
+    .aval { font-size: 13px; font-weight: 500; color: var(--text); min-width: 36px; text-align: right; }
+    .atotal { font-size: 13px; padding: 8px 12px; border-radius: var(--radius-md); margin-top: 4px; }
+    .aok { background: var(--teal-light); color: var(--teal-dark); }
+    .awarn { background: var(--amber-light); color: var(--amber-dark); }
+
+    .bar-wrap { height: 8px; border-radius: 4px; overflow: hidden; display: flex; margin-bottom: 10px; gap: 2px; }
+
+    /* Envelope cards */
+    .egrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 420px) { .egrid { grid-template-columns: 1fr; } }
+    .ecard {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--bg);
+      user-select: none;
+    }
+    .ecard:hover { border-color: var(--border2); }
+    .ecard.on { border: 1.5px solid var(--purple); background: var(--purple-light); }
+    .ecard-t { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .ecard.on .ecard-t { color: var(--purple-text); }
+    .ecard-d { font-size: 11px; color: var(--text3); line-height: 1.4; }
+
+    /* Buttons */
+    .navrow { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 10px; }
+    .bsec {
+      background: transparent;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-md);
+      padding: 9px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .bsec:hover { background: var(--bg2); }
+    .bsec:disabled { opacity: 0.3; cursor: default; }
+    .bprim {
+      background: var(--purple);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .bprim:hover { background: var(--purple-dark); }
+    .bprim:disabled { opacity: 0.4; cursor: default; }
+
+    /* Divider */
+    .divider { border: none; border-top: 0.5px solid var(--border); margin: .9rem 0; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .ldot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .litem { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+
+    /* Simulateur */
+    .adj-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .adj-lbl { font-size: 13px; color: var(--text2); min-width: 155px; }
+    .adj-inp { flex: 1; }
+    .adj-val { font-size: 13px; font-weight: 500; color: var(--text); min-width: 85px; text-align: right; }
+    .profil-note { margin-top: 8px; font-size: 12px; color: var(--text3); }
+
+    .sim-verdict {
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 12px;
+    }
+    .sim-ok { background: var(--teal-light); border: 0.5px solid var(--teal); }
+    .sim-warn { background: var(--amber-light); border: 0.5px solid #EF9F27; }
+    .sim-ko { background: var(--red-light); border: 0.5px solid #F09595; }
+    .sim-v-title { font-size: 15px; font-weight: 500; margin-bottom: 5px; }
+    .sim-ok .sim-v-title { color: var(--teal-dark); }
+    .sim-warn .sim-v-title { color: var(--amber-dark); }
+    .sim-ko .sim-v-title { color: var(--red-dark); }
+    .sim-v-sub { font-size: 13px; line-height: 1.6; }
+    .sim-ok .sim-v-sub { color: var(--teal); }
+    .sim-warn .sim-v-sub { color: var(--amber); }
+    .sim-ko .sim-v-sub { color: #A32D2D; }
+
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .metric { background: var(--bg2); border-radius: var(--radius-md); padding: 10px 12px; }
+    .metric-lbl { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+    .metric-val { font-size: 17px; font-weight: 500; color: var(--text); }
+    .metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    .chart-area { position: relative; height: 180px; margin: 8px 0; }
+
+    .scenarios { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .scen { border-radius: var(--radius-md); padding: 10px 12px; border: 0.5px solid var(--border); background: var(--bg); }
+    .scen-lbl { font-size: 11px; font-weight: 500; margin-bottom: 3px; }
+    .scen-val { font-size: 15px; font-weight: 500; }
+    .scen-sub { font-size: 11px; margin-top: 2px; }
+    .scen-pess .scen-lbl, .scen-pess .scen-sub { color: #A32D2D; }
+    .scen-pess .scen-val { color: var(--red-dark); }
+    .scen-base .scen-lbl, .scen-base .scen-sub { color: var(--purple); }
+    .scen-base .scen-val { color: var(--purple-dark); }
+    .scen-opti .scen-lbl, .scen-opti .scen-sub { color: var(--teal); }
+    .scen-opti .scen-val { color: var(--teal-dark); }
+
+    /* Plan final */
+    .plan-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--purple-light); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 500; color: var(--purple-text);
+      flex-shrink: 0;
+    }
+    .rlbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+    .rval { font-size: 14px; color: var(--text); line-height: 1.5; margin-bottom: 9px; }
+
+    /* Repères card */
+    .reperes {
+      background: var(--bg2);
+      border-radius: var(--radius-md);
+      padding: .75rem 1rem;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .reperes strong { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="outer">
+
+  <div class="header">
+    <h1>Ma méthode d'investissement personnalisée</h1>
+    <p>Construisez votre plan pas à pas et vérifiez si vos objectifs sont réalistes.</p>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+  <div id="screen"></div>
+
+</div>
+
+<script>
+const STEPS = ["Objectifs","Épargne","Allocation","Enveloppes","Règles","Simulateur","Mon plan"];
+
+const ASSETS = [
+  { key:"actions", label:"Actions (ETF)",        color:"#534AB7", def:60 },
+  { key:"oblig",   label:"Obligations",           color:"#1D9E75", def:20 },
+  { key:"immo",    label:"Immobilier (SCPI)",     color:"#BA7517", def:15 },
+  { key:"cash",    label:"Fonds euros / cash",    color:"#888780", def:5  }
+];
+
+const ENVS = [
+  { key:"pea",    title:"PEA",                   desc:"Actions européennes, fiscalité optimisée après 5 ans" },
+  { key:"avie",   title:"Assurance-vie",          desc:"Fonds euros + unités de compte, avantages successoraux" },
+  { key:"per",    title:"PER",                    desc:"Retraite, déduction fiscale des versements" },
+  { key:"cto",    title:"Compte-titres",          desc:"Accès mondial, aucune limite de versement" },
+  { key:"livret", title:"Livrets réglementés",    desc:"Livret A / LDDS — épargne de précaution" },
+  { key:"scpi",   title:"SCPI en direct",         desc:"Immobilier locatif indirect, revenus réguliers" }
+];
+
+const OBJ_CHIPS = ["Retraite","Achat immobilier","Revenus complémentaires","Études des enfants","Liberté financière","Transmission de patrimoine"];
+const PROFILS = ["Prudent","Équilibré","Dynamique"];
+
+const RATES = {
+  "Prudent":    { pess:1.5, base:3.0, opti:4.5  },
+  "Équilibré":  { pess:2.5, base:5.0, opti:7.0  },
+  "Dynamique":  { pess:3.0, base:7.5, opti:10.0 }
+};
+
+const ACOLORS = { actions:"#534AB7", oblig:"#1D9E75", immo:"#BA7517", cash:"#888780" };
+
+let step = 0;
+let chartInst = null;
+
+let D = {
+  prenom:"", objectifs:[], objectif_libre:"",
+  montant_cible:"100000", horizon:"10",
+  epargne_precaution:"", sim_initial:0, sim_mensuel:300,
+  profil:"Équilibré",
+  alloc:{ actions:60, oblig:20, immo:15, cash:5 },
+  envelopes:[],
+  freq_rebalancement:"", regle_crise:"", regle_vente:"", engagement:""
+};
+
+/* ─── Helpers ─── */
+function fmt(n){ return Math.round(n).toLocaleString('fr-FR') + ' €'; }
+
+function compound(initial, monthly, years, rate){
+  let v = initial;
+  const r = rate / 100 / 12;
+  for(let m = 0; m < years * 12; m++) v = v * (1 + r) + monthly;
+  return Math.round(v);
+}
+
+function totalContrib(initial, monthly, years){
+  return Math.round(initial + monthly * 12 * years);
+}
+
+function neededMonthly(initial, years, rate, target){
+  const r = rate / 100 / 12;
+  const n = years * 12;
+  const fv_init = initial * Math.pow(1 + r, n);
+  const needed = target - fv_init;
+  if(r === 0) return needed / n;
+  return needed * r / (Math.pow(1 + r, n) - 1);
+}
+
+function barHTML(alloc){
+  return ASSETS.map(a =>
+    `<div style="flex:${alloc[a.key]};background:${ACOLORS[a.key]};height:100%;min-width:${alloc[a.key]>0?2:0}px"></div>`
+  ).join('');
+}
+
+/* ─── Stepper ─── */
+function renderStepper(){
+  const el = document.getElementById('stepper');
+  el.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sdot' + (i===step?' active':i<step?' done':'');
+    d.innerHTML = `<div class="sdot-c">${i<step?'✓':i+1}</div><div class="sdot-lbl">${s}</div>`;
+    if(i < step) d.onclick = () => { step=i; render(); };
+    el.appendChild(d);
+    if(i < STEPS.length-1){
+      const l = document.createElement('div');
+      l.className = 'sline' + (i<step?' done':'');
+      el.appendChild(l);
+    }
+  });
+}
+
+function goStep(n){ step=n; render(); }
+
+/* ─── Step 0 : Objectifs ─── */
+function s0(){
+  return `
+  <div class="stitle">Mes objectifs financiers</div>
+  <div class="ssub">Définissez pourquoi vous investissez et ce que vous visez concrètement.</div>
+  <div class="card">
+    <label class="flbl">Votre prénom</label>
+    <input type="text" id="f-prenom" placeholder="Ex. : Marie" value="${esc(D.prenom)}">
+  </div>
+  <div class="card">
+    <label class="flbl">Quels sont vos objectifs ?</label>
+    <div class="fsub">Sélectionnez tout ce qui vous correspond.</div>
+    <div class="chip-group">
+      ${OBJ_CHIPS.map(o=>`<div class="chip ${D.objectifs.includes(o)?'on':''}" onclick="togChip('objectifs','${o}')">${o}</div>`).join('')}
+    </div>
+    <div style="margin-top:10px">
+      <label class="flbl">Autre objectif</label>
+      <input type="text" id="f-obj-libre" placeholder="Précisez..." value="${esc(D.objectif_libre)}">
+    </div>
+  </div>
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label class="flbl">Montant cible (€)</label>
+        <div class="fsub">Capital total à atteindre</div>
+        <input type="number" id="f-montant" placeholder="100000" value="${D.montant_cible}" min="0" step="1000">
+      </div>
+      <div>
+        <label class="flbl">Horizon (années)</label>
+        <div class="fsub">Dans combien d'années ?</div>
+        <input type="number" id="f-horizon" placeholder="10" value="${D.horizon}" min="1" max="50">
+      </div>
+    </div>
+  </div>
+  <div class="navrow">
+    <button class="bsec" disabled>← Précédent</button>
+    <button class="bprim" onclick="save0()">Suivant →</button>
+  </div>`;
+}
+
+function save0(){
+  D.prenom = document.getElementById('f-prenom').value.trim();
+  D.objectif_libre = document.getElementById('f-obj-libre').value.trim();
+  D.montant_cible = document.getElementById('f-montant').value || '100000';
+  D.horizon = document.getElementById('f-horizon').value || '10';
+  step=1; render();
+}
+
+/* ─── Step 1 : Épargne ─── */
+function s1(){
+  return `
+  <div class="stitle">Mon épargne de départ</div>
+  <div class="ssub">Ces informations alimenteront directement votre simulateur de projection.</div>
+  <div class="card">
+    <label class="flbl">Épargne de précaution disponible</label>
+    <div class="fsub">Somme accessible immédiatement — idéalement 3 à 6 mois de dépenses.</div>
+    <select id="f-ep">
+      <option value="">Choisir...</option>
+      ${["Moins d'1 mois","1 à 3 mois","3 à 6 mois","Plus de 6 mois"]
+        .map(v=>`<option ${D.epargne_precaution===v+' de dépenses'?'selected':''} value="${v} de dépenses">${v} de dépenses</option>`).join('')}
+    </select>
+  </div>
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label class="flbl">Capital de départ (€)</label>
+        <div class="fsub">Somme disponible à investir maintenant</div>
+        <input type="number" id="f-init" placeholder="0" value="${D.sim_initial}" min="0" step="500">
+      </div>
+      <div>
+        <label class="flbl">Versement mensuel (€)</label>
+        <div class="fsub">Montant régulier chaque mois</div>
+        <input type="number" id="f-cap" placeholder="300" value="${D.sim_mensuel}" min="0" step="50">
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <label class="flbl">Votre profil d'investisseur</label>
+    <div class="fsub">Il détermine le rendement estimé dans le simulateur. Utilisez le quiz du module pour le connaître.</div>
+    <div class="chip-group">
+      ${PROFILS.map(p=>`<div class="chip ${D.profil===p?'on':''}" onclick="selProfil('${p}')">${p}</div>`).join('')}
+    </div>
+  </div>
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(0)">← Précédent</button>
+    <button class="bprim" onclick="save1()">Suivant →</button>
+  </div>`;
+}
+
+function selProfil(p){ D.profil=p; renderScreen(); }
+
+function save1(){
+  D.epargne_precaution = document.getElementById('f-ep').value;
+  D.sim_initial = parseInt(document.getElementById('f-init').value)||0;
+  D.sim_mensuel = parseInt(document.getElementById('f-cap').value)||0;
+  step=2; render();
+}
+
+/* ─── Step 2 : Allocation ─── */
+function s2(){
+  const total = Object.values(D.alloc).reduce((a,b)=>a+b,0);
+  const ok = total===100;
+  return `
+  <div class="stitle">Mon allocation d'actifs</div>
+  <div class="ssub">Répartissez votre portefeuille entre les grandes classes d'actifs. Le total doit être égal à 100 %.</div>
+  <div class="card">
+    <div class="bar-wrap" id="abar">${barHTML(D.alloc)}</div>
+    <div class="legend">
+      ${ASSETS.map(a=>`<div class="litem"><div class="ldot" style="background:${a.color}"></div>${a.label}</div>`).join('')}
+    </div>
+    <hr class="divider">
+    ${ASSETS.map(a=>`
+    <div class="arow">
+      <div class="aname">${a.label}</div>
+      <input class="aslider" type="range" min="0" max="100" step="5" value="${D.alloc[a.key]}" oninput="updAlloc('${a.key}',this.value)">
+      <div class="aval" id="av-${a.key}">${D.alloc[a.key]} %</div>
+    </div>`).join('')}
+    <div class="atotal ${ok?'aok':'awarn'}" id="atotal">
+      Total : <strong>${total} %</strong>${ok?' — Parfait !':" — Ajustez pour atteindre 100 %"}
+    </div>
+  </div>
+  <div class="reperes">
+    <strong>Repères selon votre profil :</strong><br>
+    Prudent — 5 à 20 % actions, 40 à 60 % fonds euros/obligations, 10 à 20 % immobilier<br>
+    Équilibré — 40 à 60 % actions, 20 à 30 % obligations, 10 à 20 % immobilier<br>
+    Dynamique — 70 à 90 % actions, 5 à 15 % immobilier, 5 à 10 % alternatif
+  </div>
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(1)">← Précédent</button>
+    <button class="bprim" id="btn2" onclick="goStep(3)" ${ok?'':'disabled'}>Suivant →</button>
+  </div>`;
+}
+
+function updAlloc(k, v){
+  D.alloc[k] = parseInt(v);
+  document.getElementById('av-'+k).textContent = v + ' %';
+  const t = Object.values(D.alloc).reduce((a,b)=>a+b,0);
+  const ok = t===100;
+  const el = document.getElementById('atotal');
+  el.className = 'atotal ' + (ok?'aok':'awarn');
+  el.innerHTML = `Total : <strong>${t} %</strong>${ok?' — Parfait !':" — Ajustez pour atteindre 100 %"}`;
+  document.getElementById('btn2').disabled = !ok;
+  document.getElementById('abar').innerHTML = barHTML(D.alloc);
+}
+
+/* ─── Step 3 : Enveloppes ─── */
+function s3(){
+  return `
+  <div class="stitle">Mes enveloppes fiscales</div>
+  <div class="ssub">Choisissez où vous allez loger vos investissements. Plusieurs choix possibles selon vos objectifs.</div>
+  <div class="egrid">
+    ${ENVS.map(e=>`
+    <div class="ecard ${D.envelopes.includes(e.key)?'on':''}" onclick="togEnv('${e.key}')">
+      <div class="ecard-t">${e.title}</div>
+      <div class="ecard-d">${e.desc}</div>
+    </div>`).join('')}
+  </div>
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(2)">← Précédent</button>
+    <button class="bprim" onclick="goStep(4)">Suivant →</button>
+  </div>`;
+}
+
+function togEnv(k){
+  const i = D.envelopes.indexOf(k);
+  if(i>=0) D.envelopes.splice(i,1); else D.envelopes.push(k);
+  renderScreen();
+}
+
+/* ─── Step 4 : Règles ─── */
+function s4(){
+  return `
+  <div class="stitle">Mes règles personnelles</div>
+  <div class="ssub">Écrivez vos règles maintenant, quand vous êtes calme — pour les respecter quand les marchés ne le seront pas.</div>
+  <div class="card">
+    <label class="flbl">Fréquence de rééquilibrage</label>
+    <select id="f-reb">
+      <option value="">Choisir...</option>
+      ${["Tous les 6 mois","Une fois par an","Tous les 2 ans"]
+        .map(v=>`<option ${D.freq_rebalancement===v?'selected':''} value="${v}">${v}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card">
+    <label class="flbl">Ma règle en cas de crise boursière</label>
+    <textarea id="f-crise" placeholder="Ex. : Je ne vends rien si la baisse dure moins de 12 mois. Je profite des baisses de plus de 20 % pour investir davantage.">${esc(D.regle_crise)}</textarea>
+  </div>
+  <div class="card">
+    <label class="flbl">Les conditions dans lesquelles je révise mon plan</label>
+    <textarea id="f-vente" placeholder="Ex. : Uniquement en cas de changement majeur de vie : mariage, naissance, perte d'emploi, ou évolution significative de mon horizon.">${esc(D.regle_vente)}</textarea>
+  </div>
+  <div class="card">
+    <label class="flbl">Mon engagement envers moi-même</label>
+    <input type="text" id="f-eng" placeholder="Ex. : J'investis chaque mois et je ne touche pas à mon portefeuille pendant 10 ans." value="${esc(D.engagement)}">
+  </div>
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(3)">← Précédent</button>
+    <button class="bprim" onclick="save4()">Voir le simulateur →</button>
+  </div>`;
+}
+
+function save4(){
+  D.freq_rebalancement = document.getElementById('f-reb').value;
+  D.regle_crise = document.getElementById('f-crise').value.trim();
+  D.regle_vente = document.getElementById('f-vente').value.trim();
+  D.engagement = document.getElementById('f-eng').value.trim();
+  step=5; render();
+}
+
+/* ─── Step 5 : Simulateur ─── */
+function s5(){
+  const profil = D.profil || 'Équilibré';
+  const rates = RATES[profil] || RATES['Équilibré'];
+  const target = parseInt(D.montant_cible) || 100000;
+  const years  = parseInt(D.horizon) || 10;
+  const mensuel = D.sim_mensuel;
+  const initial = D.sim_initial;
+
+  const vPess  = compound(initial, mensuel, years, rates.pess);
+  const vBase  = compound(initial, mensuel, years, rates.base);
+  const vOpti  = compound(initial, mensuel, years, rates.opti);
+  const contrib = totalContrib(initial, mensuel, years);
+  const interets = vBase - contrib;
+  const pctI = Math.round((interets / Math.max(vBase,1)) * 100);
+
+  let vc, vt, vm;
+  if(vBase >= target){
+    vc='sim-ok';
+    vt='Votre objectif est réaliste';
+    const surplus = vBase - target;
+    vm=`Avec ${fmt(mensuel)}/mois pendant ${years} ans, vous devriez atteindre <strong>${fmt(vBase)}</strong> dans le scénario de base — soit <strong>${fmt(surplus)}</strong> de plus que votre objectif de ${fmt(target)}.`;
+  } else if(vOpti >= target){
+    vc='sim-warn';
+    vt='Objectif atteignable, mais sous conditions';
+    const manque = target - vBase;
+    const needed = Math.ceil(neededMonthly(initial, years, rates.base, target));
+    vm=`Dans le scénario de base vous obtenez <strong>${fmt(vBase)}</strong>, soit <strong>${fmt(manque)}</strong> en dessous de votre objectif. L'objectif est atteint dans le scénario optimiste. Pour le sécuriser, portez vos versements à environ <strong>${fmt(needed)}/mois</strong>.`;
+  } else {
+    vc='sim-ko';
+    vt='Objectif difficile à atteindre avec ces paramètres';
+    const manque = target - vBase;
+    const needed = Math.ceil(neededMonthly(initial, years, rates.base, target));
+    vm=`Dans tous les scénarios, votre capital reste en dessous de ${fmt(target)} (écart de <strong>${fmt(manque)}</strong> dans le scénario de base). Pour atteindre votre objectif à <strong>${rates.base}%/an</strong>, il faudrait verser environ <strong>${fmt(needed)}/mois</strong>, ou allonger votre horizon.`;
+  }
+
+  return `
+  <div class="stitle">Simulateur — est-ce réaliste ?</div>
+  <div class="ssub">Ajustez les paramètres et voyez instantanément si votre objectif est atteignable.</div>
+
+  <div class="card">
+    <div class="adj-row">
+      <div class="adj-lbl">Objectif cible</div>
+      <input class="adj-inp" type="range" min="10000" max="1000000" step="5000" value="${target}" oninput="adjSim('cible',this.value)">
+      <div class="adj-val" id="sv-cible">${fmt(target)}</div>
+    </div>
+    <div class="adj-row">
+      <div class="adj-lbl">Horizon (années)</div>
+      <input class="adj-inp" type="range" min="2" max="40" step="1" value="${years}" oninput="adjSim('horizon',this.value)">
+      <div class="adj-val" id="sv-horizon">${years} ans</div>
+    </div>
+    <div class="adj-row">
+      <div class="adj-lbl">Versement mensuel</div>
+      <input class="adj-inp" type="range" min="50" max="5000" step="50" value="${mensuel}" oninput="adjSim('mensuel',this.value)">
+      <div class="adj-val" id="sv-mensuel">${fmt(mensuel).replace(' €','')}&thinsp;€/mois</div>
+    </div>
+    <div class="adj-row">
+      <div class="adj-lbl">Capital de départ</div>
+      <input class="adj-inp" type="range" min="0" max="100000" step="500" value="${initial}" oninput="adjSim('initial',this.value)">
+      <div class="adj-val" id="sv-initial">${fmt(initial)}</div>
+    </div>
+    <div class="profil-note">
+      Profil sélectionné : <strong>${profil}</strong> —
+      rendements estimés : pessimiste ${rates.pess} % · base ${rates.base} % · optimiste ${rates.opti} %/an
+    </div>
+  </div>
+
+  <div class="sim-verdict ${vc}">
+    <div class="sim-v-title">${vt}</div>
+    <div class="sim-v-sub">${vm}</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-lbl">Capital estimé (base)</div>
+      <div class="metric-val">${fmt(vBase)}</div>
+      <div class="metric-sub">à ${rates.base} %/an</div>
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Somme versée</div>
+      <div class="metric-val">${fmt(contrib)}</div>
+      <div class="metric-sub">votre effort réel</div>
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Intérêts générés</div>
+      <div class="metric-val">${fmt(interets)}</div>
+      <div class="metric-sub">${pctI} % du capital final</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px;">Projection sur ${years} ans</div>
+    <div class="chart-area"><canvas id="simChart"></canvas></div>
+    <div class="legend" style="margin-top:10px;">
+      <div class="litem"><div class="ldot" style="background:#E24B4A"></div>Pessimiste (${rates.pess} %)</div>
+      <div class="litem"><div class="ldot" style="background:#534AB7"></div>Base (${rates.base} %)</div>
+      <div class="litem"><div class="ldot" style="background:#1D9E75"></div>Optimiste (${rates.opti} %)</div>
+      <div class="litem"><div class="ldot" style="background:#888780"></div>Versements seuls</div>
+      <div class="litem"><div class="ldot" style="background:#D85A30;border-radius:0"></div>Objectif</div>
+    </div>
+  </div>
+
+  <div class="scenarios">
+    <div class="scen scen-pess">
+      <div class="scen-lbl">Scénario pessimiste</div>
+      <div class="scen-val">${fmt(vPess)}</div>
+      <div class="scen-sub">${rates.pess} %/an</div>
+    </div>
+    <div class="scen scen-base">
+      <div class="scen-lbl">Scénario de base</div>
+      <div class="scen-val">${fmt(vBase)}</div>
+      <div class="scen-sub">${rates.base} %/an</div>
+    </div>
+    <div class="scen scen-opti">
+      <div class="scen-lbl">Scénario optimiste</div>
+      <div class="scen-val">${fmt(vOpti)}</div>
+      <div class="scen-sub">${rates.opti} %/an</div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(4)">← Précédent</button>
+    <button class="bprim" onclick="goStep(6)">Voir mon plan →</button>
+  </div>`;
+}
+
+function adjSim(field, val){
+  if(field==='cible'){
+    D.montant_cible = val;
+    document.getElementById('sv-cible').textContent = parseInt(val).toLocaleString('fr-FR') + ' €';
+  }
+  if(field==='horizon'){
+    D.horizon = val;
+    document.getElementById('sv-horizon').textContent = val + ' ans';
+  }
+  if(field==='mensuel'){
+    D.sim_mensuel = parseInt(val);
+    document.getElementById('sv-mensuel').innerHTML = parseInt(val).toLocaleString('fr-FR') + '&thinsp;€/mois';
+  }
+  if(field==='initial'){
+    D.sim_initial = parseInt(val);
+    document.getElementById('sv-initial').textContent = parseInt(val).toLocaleString('fr-FR') + ' €';
+  }
+  renderScreen();
+}
+
+function drawChart(years, mensuel, initial, target, rates){
+  if(chartInst){ chartInst.destroy(); chartInst=null; }
+  const ctx = document.getElementById('simChart');
+  if(!ctx) return;
+  const labels=[], pess=[], base=[], opti=[], contrib=[], tLine=[];
+  for(let y=0; y<=years; y++){
+    labels.push('An ' + y);
+    pess.push(compound(initial, mensuel, y, rates.pess));
+    base.push(compound(initial, mensuel, y, rates.base));
+    opti.push(compound(initial, mensuel, y, rates.opti));
+    contrib.push(totalContrib(initial, mensuel, y));
+    tLine.push(target);
+  }
+  chartInst = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        { label:'Pessimiste', data:pess,   borderColor:'#E24B4A', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, tension:0.3 },
+        { label:'Base',       data:base,   borderColor:'#534AB7', backgroundColor:'transparent', borderWidth:2,   pointRadius:0, tension:0.3 },
+        { label:'Optimiste',  data:opti,   borderColor:'#1D9E75', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, tension:0.3 },
+        { label:'Versements', data:contrib,borderColor:'#888780', backgroundColor:'transparent', borderWidth:1,   pointRadius:0, borderDash:[4,3] },
+        { label:'Objectif',   data:tLine,  borderColor:'#D85A30', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, borderDash:[6,4] }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ mode:'index', intersect:false } },
+      scales:{
+        x:{ ticks:{ font:{size:10}, maxTicksLimit:8, color:'#888780' }, grid:{ display:false } },
+        y:{ ticks:{ font:{size:10}, color:'#888780', callback: v => Math.round(v/1000)+'k €' }, grid:{ color:'rgba(136,135,128,0.15)' } }
+      }
+    }
+  });
+}
+
+/* ─── Step 6 : Plan final ─── */
+function s6(){
+  const today = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const init  = D.prenom ? D.prenom[0].toUpperCase() : 'M';
+  const envLabels = ENVS.filter(e=>D.envelopes.includes(e.key)).map(e=>e.title).join(', ') || '—';
+  const objList   = [...D.objectifs,...(D.objectif_libre?[D.objectif_libre]:[])].join(', ') || '—';
+  const profil    = D.profil || 'Équilibré';
+  const rates     = RATES[profil] || RATES['Équilibré'];
+  const target    = parseInt(D.montant_cible) || 100000;
+  const years     = parseInt(D.horizon) || 10;
+  const vBase     = compound(D.sim_initial, D.sim_mensuel, years, rates.base);
+  const ok        = vBase >= target;
+
+  return `
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;">
+      <div class="plan-avatar">${init}</div>
+      <div>
+        <div style="font-size:16px;font-weight:500;color:var(--text);">Plan d'investissement${D.prenom?' de '+D.prenom:''}</div>
+        <div style="font-size:12px;color:var(--text3);">Créé le ${today}</div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="rlbl">Objectifs</div>
+    <div class="rval">${objList}</div>
+
+    <div class="row2" style="margin-bottom:10px;">
+      <div><div class="rlbl">Montant cible</div><div class="rval">${fmt(target)}</div></div>
+      <div><div class="rlbl">Horizon</div><div class="rval">${years} ans</div></div>
+    </div>
+    <div class="row2" style="margin-bottom:10px;">
+      <div><div class="rlbl">Capital de départ</div><div class="rval">${fmt(D.sim_initial)}</div></div>
+      <div><div class="rlbl">Versement mensuel</div><div class="rval">${fmt(D.sim_mensuel)}/mois</div></div>
+    </div>
+    <div class="row2" style="margin-bottom:10px;">
+      <div><div class="rlbl">Profil</div><div class="rval">${profil}</div></div>
+      <div><div class="rlbl">Rééquilibrage</div><div class="rval">${D.freq_rebalancement || '—'}</div></div>
+    </div>
+
+    <hr class="divider">
+    <div class="rlbl">Allocation cible</div>
+    <div class="bar-wrap" style="margin:7px 0 5px">${barHTML(D.alloc)}</div>
+    <div class="legend" style="margin-bottom:10px;">
+      ${ASSETS.filter(a=>D.alloc[a.key]>0).map(a=>`<div class="litem"><div class="ldot" style="background:${ACOLORS[a.key]}"></div>${a.label} — ${D.alloc[a.key]} %</div>`).join('')}
+    </div>
+
+    <hr class="divider">
+    <div class="rlbl">Enveloppes fiscales</div>
+    <div class="rval">${envLabels}</div>
+
+    ${D.regle_crise?`<div class="rlbl" style="margin-top:8px;">Règle en cas de crise</div><div class="rval">${D.regle_crise}</div>`:''}
+    ${D.regle_vente?`<div class="rlbl" style="margin-top:8px;">Conditions de révision</div><div class="rval">${D.regle_vente}</div>`:''}
+    ${D.engagement?`<hr class="divider"><div style="font-style:italic;font-size:14px;color:var(--text2);line-height:1.6;">"${D.engagement}"</div>`:''}
+
+    <hr class="divider">
+    <div class="sim-verdict ${ok?'sim-ok':'sim-warn'}" style="margin:0;">
+      <div class="sim-v-title">${ok?'Objectif réaliste selon le simulateur':'Objectif à ajuster selon le simulateur'}</div>
+      <div class="sim-v-sub">
+        Capital estimé (scénario de base à ${rates.base} %/an) : <strong>${fmt(vBase)}</strong> &nbsp;·&nbsp; Objectif : <strong>${fmt(target)}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="bsec" onclick="goStep(5)">← Simulateur</button>
+    <button class="bprim" onclick="printPlan()">Imprimer / Sauvegarder</button>
+  </div>`;
+}
+
+function printPlan(){ window.print(); }
+
+/* ─── Helpers ─── */
+function togChip(f, v){
+  const i = D[f].indexOf(v);
+  if(i>=0) D[f].splice(i,1); else D[f].push(v);
+  renderScreen();
+}
+
+function esc(s){ return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ─── Render ─── */
+function renderScreen(){
+  const fns = [s0, s1, s2, s3, s4, s5, s6];
+  document.getElementById('screen').innerHTML = fns[step]();
+  if(step===5){
+    const profil = D.profil || 'Équilibré';
+    const rates  = RATES[profil] || RATES['Équilibré'];
+    setTimeout(()=>{
+      drawChart(parseInt(D.horizon)||10, D.sim_mensuel, D.sim_initial, parseInt(D.montant_cible)||100000, rates);
+    }, 60);
+  }
+}
+
+function render(){ renderStepper(); renderScreen(); }
+render();
+</script>
+
+<style>
+@media print {
+  body { background: white; padding: 0; }
+  .navrow, .stepper, .header p, .chip, .adj-inp, input[type=range] { display: none !important; }
+  .card { break-inside: avoid; }
+  .stitle { font-size: 20px; }
+}
+</style>
+</body>
+</html>
